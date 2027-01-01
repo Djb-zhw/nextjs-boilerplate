@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DIY电脑配机工具
 
-## Getting Started
+面向直播装机、门店配单和个人 DIY 装机的离线配机单工具：配单界面 + Electron 桌面外壳，纯离线运行，数据保存在程序目录旁的 `data` 文件夹里，不写系统盘。
 
-First, run the development server:
+## 功能
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- 9 大硬件分类 + 4 个自定义行，型号联想、数量/价格编辑、小计/合计、杂项费用（多种计费方式 + 抹零）
+- 直播友好的「区域剥离」：配单表可弹出独立窗口并与主界面实时同步
+- 高自由度的呈现定制：卡片文本可单独染色、调字号
+- 基于本地数据的三维兼容性校验与型号详情
+- 备份 / 恢复（`.diybak`）
+
+## 目录结构
+
+```
+main.js         Electron 主进程入口
+preload.js      预加载脚本
+package.json    项目描述与打包脚本
+www/            配单界面：页面、样式、脚本与本地数据
+  data/         内置型号库 / 知识库数据
+  lib/          本地依赖（Vue 3、Element Plus 等）
+  templates/    操作说明与导入模板
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 开发与打包
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install     # 安装依赖（electron、electron-builder）
+npm start       # 开发调试（electron .）
+npm run pack    # 打包 Windows 绿色版目录（输出到 release/）
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 下载
 
-## Learn More
+打包好的 Windows 绿色版（免安装 zip）请到 [Releases](../../releases/latest) 页面下载。
 
-To learn more about Next.js, take a look at the following resources:
+## 版本
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+当前版本：v2.2.1

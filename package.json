@@ -1,26 +1,38 @@
 {
-  "name": "nextjs",
-  "version": "0.1.0",
-  "private": true,
+  "name": "diy-pc-tool",
+  "productName": "DIY电脑配机工具",
+  "version": "2.2.1",
+  "description": "DIY电脑配机工具 离线桌面版（数据保存在程序目录旁，不写系统盘）",
+  "main": "main.js",
+  "author": "diy",
+  "license": "ISC",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
-  "dependencies": {
-    "react": "19.0.0-rc-66855b96-20241106",
-    "react-dom": "19.0.0-rc-66855b96-20241106",
-    "next": "15.0.3"
+    "start": "electron .",
+    "pack": "electron-builder --win dir"
   },
   "devDependencies": {
-    "typescript": "^5",
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "postcss": "^8",
-    "tailwindcss": "^3.4.1",
-    "eslint": "^8",
-    "eslint-config-next": "15.0.3"
+    "electron": "^44.4.5",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.diy.pctool",
+    "productName": "DIY电脑配机工具",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "www/**"
+    ],
+    "electronDist": "node_modules/electron/dist",
+    "electronVersion": "44.4.5",
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "www/icon.png"
+    }
   }
 }

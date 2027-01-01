@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>硬件总价悬浮球</title>
+<style>
+  :root {
+    --txt-hi: #f5f7fa;
+    --txt-mid: #8b93a1;
+    --txt-lo: #6b7280;
+    --up: #4ade80;
+    --down: #f87171;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: transparent;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  .stage {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card {
+    position: relative;
+    width: 320px;
+    box-sizing: border-box;
+    padding: 22px 24px 20px;
+    border-radius: 24px;
+    background: linear-gradient(140deg, #232833 0%, #12151b 55%, #0a0c10 100%);
+    border: 1px solid rgba(255, 255, 255, .07);
+    box-shadow:
+      0 8px 20px rgba(0, 0, 0, .32),
+      0 1px 4px rgba(0, 0, 0, .22),
+      inset 0 1px 0 rgba(255, 255, 255, .06);
+    color: var(--txt-hi);
+    -webkit-app-region: drag;
+    cursor: grab;
+    overflow: hidden;
+    transition: box-shadow .35s ease, border-color .35s ease;
+  }
+  .card:active { cursor: grabbing; }
+  /* 变化时的光扫 */
+  .sweep {
+    position: absolute; top: -30%; bottom: -30%; left: 0;
+    width: 55%;
+    background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .08) 48%, transparent 100%);
+    transform: translateX(-160%) skewX(-12deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sweep.run { animation: sweep .75s ease-out; }
+  @keyframes sweep {
+    0%   { transform: translateX(-160%) skewX(-12deg); opacity: 0; }
+    15%  { opacity: 1; }
+    100% { transform: translateX(320%) skewX(-12deg); opacity: 0; }
+  }
+  .head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+  }
+  .title { display: flex; align-items: center; gap: 8px; }
+  .live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #4b5563;
+    transition: background .3s ease, box-shadow .3s ease;
+  }
+  .live.on {
+    background: var(--up);
+    box-shadow: 0 0 8px 2px rgba(74, 222, 128, .45);
+  }
+  .label {
+    font-size: 14px;
+    letter-spacing: 2.5px;
+    color: var(--txt-mid);
+    font-weight: 500;
+  }
+  .delta {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .2s ease, transform .2s ease;
+    white-space: nowrap;
+  }
+  .delta.up { color: var(--up); }
+  .delta.down { color: var(--down); }
+  .delta.show { animation: delta 1.4s ease forwards; }
+  @keyframes delta {
+    0%   { opacity: 0; transform: translateY(8px); }
+    18%  { opacity: 1; transform: translateY(0); }
+    70%  { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-7px); }
+  }
+  .value {
+    margin-top: 12px;
+    margin-left: 4px;
+    display: flex; align-items: baseline; gap: 9px;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    line-height: 1;
+  }
+  .cur {
+    font-size: 28px;
+    color: var(--txt-mid);
+    font-weight: 600;
+    transform: translateY(-5px);
+  }
+  #num {
+    font-size: 48px;
+    font-weight: 600;
+    letter-spacing: -1.4px;
+    color: var(--txt-hi);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+    transition: color .18s ease;
+    will-change: contents;
+  }
+  #num.flash-up { color: var(--up); }
+  #num.flash-down { color: var(--down); }
+  .foot {
+    margin-top: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sub {
+    font-size: 12px;
+    color: var(--txt-lo);
+    letter-spacing: .6px;
+  }
+  .unit {
+    font-size: 12px;
+    color: var(--txt-lo);
+    letter-spacing: 1.5px;
+  }
+  .card.up { border-color: rgba(74, 222, 128, .38); box-shadow: 0 26px 56px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(74,222,128,.18) inset; }
+  .card.down { border-color: rgba(248, 113, 113, .38); box-shadow: 0 26px 56px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(248,113,113,.18) inset; }
+  .card.bump { animation: bump .55s cubic-bezier(.3, .9, .3, 1); }
+  @keyframes bump {
+    0% { transform: scale(1); }
+    38% { transform: scale(1.022); }
+    100% { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="card" id="card" title="DIY 硬件总价（数量×单价，不含小计）">
+      <div class="sweep" id="sweep"></div>
+      <div class="head">
+        <div class="title"><span class="live" id="live"></span><span class="label">硬件总价</span></div>
+        <span class="delta" id="delta"></span>
+      </div>
+      <div class="value"><span class="cur">¥</span><span id="num">0</span></div>
+      <div class="foot">
+        <span class="sub" id="sub">未选配件</span>
+        <span class="unit">CNY</span>
+      </div>
+    </div>
+  </div>
+<script>
+  (function () {
+    'use strict';
+    const card = document.getElementById('card');
+    const sweep = document.getElementById('sweep');
+    const live = document.getElementById('live');
+    const deltaEl = document.getElementById('delta');
+    const numEl = document.getElementById('num');
+    const subEl = document.getElementById('sub');
+    const fmt = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let displayTotal = 0;
+    let targetTotal = 0;
+    let rafId = 0;
+    let first = true;
+    let flashTimer = 0;
+    let pulseTimer = 0;
+
+    function sizeNumber(text) {
+      numEl.style.fontSize = text.length >= 11 ? '30px' : text.length >= 9 ? '34px' : text.length >= 8 ? '39px' : '48px';
+    }
+
+    function paint(value) {
+      const text = fmt.format(Math.round(value));
+      numEl.textContent = text;
+      sizeNumber(text);
+    }
+
+    function countTo(target) {
+      if (reduce) { displayTotal = target; paint(target); return; }
+      const from = displayTotal;
+      const start = performance.now();
+      const dur = 420;
+      cancelAnimationFrame(rafId);
+      function step(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const e = 1 - Math.pow(1 - t, 3);
+        displayTotal = from + (target - from) * e;
+        paint(displayTotal);
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          displayTotal = target;
+          paint(target);
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    }
+
+    function flash(delta) {
+      const cls = delta > 0 ? 'up' : 'down';
+      card.classList.remove('up', 'down');
+      void card.offsetWidth;
+      card.classList.add(cls);
+      numEl.classList.remove('flash-up', 'flash-down');
+      void numEl.offsetWidth;
+      numEl.classList.add(delta > 0 ? 'flash-up' : 'flash-down');
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(function () {
+        card.classList.remove('up', 'down');
+        numEl.classList.remove('flash-up', 'flash-down');
+      }, 850);
+    }
+
+    function showDelta(delta) {
+      const txt = (delta > 0 ? '+' : '−') + '¥' + fmt.format(Math.abs(Math.round(delta)));
+      deltaEl.textContent = txt;
+      deltaEl.classList.remove('up', 'down', 'show');
+      void deltaEl.offsetWidth;
+      deltaEl.classList.add(delta > 0 ? 'up' : 'down', 'show');
+    }
+
+    function runSweep() {
+      sweep.classList.remove('run');
+      void sweep.offsetWidth;
+      sweep.classList.add('run');
+    }
+
+    function bump() {
+      card.classList.remove('bump');
+      void card.offsetWidth;
+      card.classList.add('bump');
+      clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(function () { card.classList.remove('bump'); }, 600);
+    }
+
+    function render(payload) {
+      if (!payload) return;
+      const total = Math.round((Number(payload.total) || 0) * 100) / 100;
+      const qty = Number(payload.qty) || 0;
+      subEl.textContent = qty > 0 ? ('已选 ' + qty + ' 件') : '未选配件';
+      live.classList.toggle('on', qty > 0 || total > 0);
+
+      const delta = total - targetTotal;
+      targetTotal = total;
+
+      if (first) {
+        first = false;
+        displayTotal = total;
+        paint(total);
+        return;
+      }
+      if (!delta) return;
+
+      countTo(total);
+      showDelta(delta);
+      flash(delta);
+      runSweep();
+      bump();
+    }
+
+    if (window.__float) {
+      window.__float.onValue(render);
+      window.__float.ready();
+    }
+  })();
+</script>
+</body>
+</html>

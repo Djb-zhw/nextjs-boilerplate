@@ -1,0 +1,80 @@
+/* ============================================================
+ * poster.css — 整机预设 · 自由设计画布（底图 + 文字层）
+ * 与软件整体风格保持一致：白底卡片、浅灰描边、Element Plus 同色系
+ * ============================================================ */
+
+/* ---------- 外壳 ---------- */
+.pst { width: 100%; }
+.pst-edit { display: flex; flex-direction: column; }
+
+/* 顶栏 */
+.pst-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.pst-bar-left { display: flex; align-items: center; gap: 12px; }
+.pst-bar-right { display: flex; align-items: center; gap: 10px; }
+.pst-back { border: 1px solid #dcdfe6; background: #fff; color: #606266; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.pst-size { font-size: 13px; color: #909399; }
+.pst-tabs { display: inline-flex; background: #eef1f6; border-radius: 10px; padding: 4px; }
+.pst-tabs button { border: 0; background: transparent; font-size: 15px; font-weight: 600; color: #5a6472; padding: 8px 18px; border-radius: 8px; cursor: pointer; }
+.pst-tabs button.on { background: #fff; color: #409eff; box-shadow: 0 2px 8px rgba(20, 32, 60, .10); }
+
+/* 主体两栏 */
+.pst-body { display: flex; gap: 18px; align-items: flex-start; }
+.pst-stage { flex: 1; min-width: 0; padding: 14px; background: #f2f4f8; border: 1px solid #e6eaf1; border-radius: 14px; display: flex; justify-content: center; }
+.pst-wrap { position: relative; overflow: hidden; border-radius: 8px; box-shadow: 0 14px 34px -22px rgba(16, 24, 40, .5); }
+.pst-canvas { position: absolute; left: 0; top: 0; user-select: none; }
+
+.pst-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+
+/* 空底图提示 */
+.pst-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #8b98ab; text-align: center; border: 2px dashed #39414f; border-radius: 8px; }
+.pst-empty-title { font-size: 20px; font-weight: 600; color: #b6c2d4; }
+.pst-empty-tip { font-size: 13px; line-height: 1.7; }
+
+/* 文字层 */
+.pst-layer { position: absolute; white-space: pre-wrap; word-break: break-word; cursor: move; padding: 2px 0; }
+.pst-layer.ghost { pointer-events: none; }
+.pst-edit .pst-layer:hover { outline: 2px dashed rgba(64, 158, 255, .55); outline-offset: 2px; }
+.pst-edit .pst-layer.sel { outline: 2px solid #409eff; outline-offset: 2px; }
+.pst-thumb .pst-layer { cursor: default; }
+
+/* ---------- 右侧面板 ---------- */
+.pst-panel { flex: none; width: 320px; max-height: calc(100vh - 220px); overflow: auto; padding-right: 2px; }
+.pst-sec { background: #fff; border: 1px solid #e8ecf3; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+.pst-sec-title { font-size: 15px; font-weight: 700; color: #2b3445; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.pst-bg-row { display: flex; align-items: center; gap: 8px; }
+.pst-hint { font-size: 12px; color: #93a0b4; line-height: 1.7; margin-top: 8px; word-break: break-all; }
+.pst-foot { margin: 0 0 20px; }
+
+.pst-list { display: flex; flex-direction: column; gap: 6px; }
+.pst-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid #eaeef5; border-radius: 8px; cursor: pointer; background: #fbfcfe; }
+.pst-item:hover { border-color: #c6dcf7; }
+.pst-item.sel { border-color: #409eff; background: #f2f8ff; }
+.pst-item-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1px solid rgba(0, 0, 0, .12); }
+.pst-item-text { flex: 1; min-width: 0; font-size: 13px; color: #48566b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pst-item-ops { display: flex; gap: 2px; }
+.pst-item-ops button { border: 0; background: transparent; color: #9aa6b8; cursor: pointer; font-size: 12px; padding: 2px 4px; border-radius: 4px; }
+.pst-item-ops button:hover { background: #eef2f8; color: #409eff; }
+
+.pst-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.pst-label { font-size: 12px; color: #7b8798; flex: none; }
+
+/* ---------- 列表里的缩略图 ---------- */
+.poster-mini { position: relative; width: 198px; overflow: hidden; border-radius: 10px; background: #14171c; box-shadow: 0 4px 14px rgba(31, 45, 61, .14); }
+.poster-mini .pst { width: auto; }
+.poster-mini .pst-wrap { border-radius: 10px; box-shadow: none; }
+.poster-card-face { display: flex; flex-direction: column; gap: 6px; }
+.poster-card-name { font-size: 14px; font-weight: 600; color: #303133; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poster-card-price { font-size: 13px; color: #e6a23c; font-weight: 600; text-align: center; }
+
+/* 海报模式：绝不叠压，规规矩矩排 */
+.preset-card-mini.is-poster { width: 210px; }
+.preset-rail-mini.is-poster { perspective: none; display: flex; flex-wrap: wrap; gap: 18px; padding: 8px 0 26px; }
+.preset-rail-mini.is-poster .preset-card-mini { margin-left: 0 !important; }
+
+/* 风格切换下拉 */
+.style-picker { position: relative; }
+.style-menu { min-width: 212px; padding: 6px; }
+.style-menu-item { display: flex; flex-direction: column; gap: 2px; }
+.style-menu-name { font-size: 14px; font-weight: 600; }
+.style-menu-tip { font-size: 11px; color: #93a0b4; font-weight: 400; }
+.layout-menu .style-menu-item.on .style-menu-tip { color: #5a9df8; }
